@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit evidence report</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2933; margin: 0 auto; max-width: 1080px; padding: 32px 24px; line-height: 1.5; overflow-wrap: anywhere; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { margin-top: 40px; font-size: 21px; border-bottom: 2px solid #1f3864; padding-bottom: 4px; }
+  h3 { margin: 0; font-size: 16px; }
+  .meta { color: #52606d; margin: 0 0 16px; }
+  .note { background: #f0f4f8; border-left: 4px solid #1f3864; padding: 10px 14px; margin: 16px 0; }
+  .warn { background: #fff8e6; border-left-color: #b7791f; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #d9e2ec; }
+  table { overflow-wrap: normal; }
+  th { background: #f0f4f8; }
+  td.resource, td.hash { font-family: Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .control { border: 1px solid #d9e2ec; border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
+  .control p { margin: 6px 0; }
+  .tag { display: inline-block; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .PASS, .Low, .None { background: #d8f3dc; color: #14532d; }
+  .FAIL, .High { background: #fde2e1; color: #7f1d1d; }
+  .Medium, .ERROR, .MANUAL, .Not { background: #fdf0c4; color: #6b4a00; }
+  .N\/A { background: #e4e7eb; color: #323f4b; }
+  a { color: #1f3864; }
+  @media print { .control { break-inside: avoid; } body { max-width: none; } }
+</style>
+</head>
+<body>
+
+<h1>Audit evidence report</h1>
+<p class="meta">Account {{ scan.account }} | Region {{ scan.region }} | Scanned {{ scan.time }} | Run {{ scan.run_id }}</p>
+
+{% if scan.simulated %}
+<p class="note warn"><strong>Sample data.</strong> This report came from a fake AWS account made for the demo.</p>
+{% endif %}
+
+<p class="note">
+  This report shows technical checks only. A pass means the settings that were checked looked right at the time of the scan.
+  It does not mean the control is fully met or that the company is compliant.
+  Controls that need a person to review them are marked as not automatable.
+</p>
+
+<h2>Summary</h2>
+<div class="scroll">
+<table>
+  <tr><th>Framework</th><th>Pass rate</th><th>Pass</th><th>Fail</th><th>Not tested</th><th>N/A</th><th>Not automatable</th></tr>
+  {% for framework in frameworks %}
+  <tr>
+    <td>{{ framework.name }}</td>
+    <td><strong>{{ framework.pass_rate }}</strong> of {{ framework.tested }} tested</td>
+    <td>{{ framework.counts["PASS"] }}</td>
+    <td>{{ framework.counts["FAIL"] }}</td>
+    <td>{{ framework.counts["Not tested"] }}</td>
+    <td>{{ framework.counts["N/A"] }}</td>
+    <td>{{ framework.counts["Not automatable"] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+{% if not_tested %}
+<p class="note warn"><strong>{{ not_tested | length }} result(s) could not be tested.</strong> These are not counted as a pass.</p>
+<div class="scroll">
+<table>
+  <tr><th>Check</th><th>Resource</th><th>Why</th></tr>
+  {% for finding in not_tested %}
+  <tr><td>{{ finding.check_id }}</td><td class="resource">{{ finding.resource }}</td><td>{{ finding.detail }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+
+<h2>Open risks</h2>
+{% if risks %}
+<div class="scroll">
+<table>
+  <tr><th>ID</th><th>Risk</th><th>Score</th><th>Rating</th><th>Treatment</th><th>Target date</th><th>Status</th></tr>
+  {% for risk in risks %}
+  <tr>
+    <td>{{ risk.risk_id }}</td><td>{{ risk.title }}</td><td>{{ risk.score }}</td>
+    <td><span class="tag {{ risk.rating }}">{{ risk.rating }}</span></td>
+    <td>{{ risk.treatment }}</td><td>{{ risk.target_date }}</td><td>{{ risk.status }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p>No open risks were found by these checks.</p>
+{% endif %}
+{% if closed %}
+<p><strong>Closed since the last scan:</strong> {% for risk in closed %}{{ risk.risk_id }} {{ risk.title }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
+
+{% for framework in frameworks %}
+<h2>{{ framework.name }}</h2>
+{% for control in framework.controls %}
+<section class="control" id="{{ control.anchor }}">
+  <h3>{{ control.id }} {{ control.title }} <span class="tag {{ control.status }}">{{ control.status }}</span></h3>
+  <p>{{ control.requires }}</p>
+  {% if control.checks %}
+  <p><strong>Tested by:</strong> {% for check in control.checks %}{{ check.title }} (CIS {{ check.cis | join(", ") }}){% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if control.findings %}
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    {% for finding in control.findings %}
+    <tr>
+      <td><span class="tag {{ finding.status }}">{{ finding.status }}</span></td>
+      <td class="resource">{{ finding.resource }}</td>
+      <td>{{ finding.detail }}</td>
+      <td>{% for id in finding.evidence_ids %}<a href="#{{ id }}">{{ id }}</a> {% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% elif control.status == "Not automatable" %}
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endfor %}
+
+<h2>Evidence index</h2>
+<p>Each file holds what AWS answered, saved in the evidence folder of this run. Full access key IDs and subscriber emails are left out on purpose. To check that nothing was changed, run <code>python -m scanner verify</code> on the run folder.</p>
+<div class="scroll">
+<table>
+  <tr><th>ID</th><th>API call</th><th>Collected at (UTC)</th><th>File</th><th>SHA-256</th></tr>
+  {% for item in evidence_items %}
+  <tr id="{{ item.evidence_id }}">
+    <td>{{ item.evidence_id }}</td><td>{{ item.api_call }}</td><td>{{ item.collected_at }}</td>
+    <td class="resource">{{ item.file }}</td><td class="hash">{{ item.sha256 }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+<p>Manifest SHA-256: <span class="hash">{{ scan.manifest_hash }}</span></p>
+
+</body>
+</html>
