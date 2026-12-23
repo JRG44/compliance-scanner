@@ -56,6 +56,8 @@ The checks follow the CIS AWS Foundations Benchmark v5.0.0. The reason for each 
 
 A pass means the settings looked right at the time of the scan. It does not mean an account is compliant. Policies, training and other things that need a person are marked as not automatable.
 
+The tests use a fake AWS. The scanner has also been run on one real, nearly empty account in us-east-2, where all 15 checks finished without errors. That account had no IAM users, S3 buckets or trails, so the parts that look at those have only been tested on the fake one.
+
 ## Security
 
 - The role only has 24 read actions, and a test fails if the code calls anything that is not on the list.
