@@ -122,7 +122,19 @@ region = us-east-2
 The lab should cost close to nothing, but set a budget alert or spend limit first. AWS Config is not part of the lab
 because it charges for each recorded item.
 
-## 8. Clean up
+## 8. Optional: turn on logging and the root alarm
+
+If the scan says there is no CloudTrail or root alarm, `monitoring/root-alarm.yaml` sets up both. It needs your normal
+sign in, because the scanner role can not create anything.
+
+```powershell
+aws cloudformation deploy --stack-name compliance-monitoring --template-file monitoring/root-alarm.yaml --parameter-overrides AlertEmail=YOU@EXAMPLE.COM --capabilities CAPABILITY_IAM --profile scanner-login --region us-east-2
+```
+
+AWS sends an email with a confirm link. The check keeps failing until you click it. Log storage and the alarm can cost a
+little. If you delete the stack, the log bucket stays, so empty and delete it yourself if you do not want the logs.
+
+## 9. Clean up
 
 Delete the `compliance-scanner` stack in CloudFormation, then run `aws logout --profile scanner-login`.
 

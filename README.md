@@ -47,6 +47,7 @@ AWS (read only) -> 15 checks -> findings + hashed evidence -> controls.yaml -> r
 | `scanner/scoring.py` | Turns findings into scored risks and compares them with the last scan |
 | `scanner/reports/` | Writes the reports, all from the same findings |
 | `iam/` | The read-only role |
+| `monitoring/` | CloudFormation template that adds the logging and root alarm the scanner looks for |
 | `lab/` | Terraform lab with four planted mistakes |
 | `tests/` | pytest with moto, a fake AWS |
 
@@ -55,6 +56,8 @@ AWS (read only) -> 15 checks -> findings + hashed evidence -> controls.yaml -> r
 The checks follow the CIS AWS Foundations Benchmark v5.0.0. The reason for each mapping, and the ones someone could argue with, are in [mapping-method.md](docs/mapping-method.md).
 
 A pass means the settings looked right at the time of the scan. It does not mean an account is compliant. Policies, training and other things that need a person are marked as not automatable.
+
+The tests use a fake AWS. The scanner has also been run on one real, small account in us-east-2, where all 15 checks finished without errors. That account had no IAM users or custom policies, so the parts that look at those have only been tested on the fake one.
 
 ## Security
 
