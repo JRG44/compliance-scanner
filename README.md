@@ -74,3 +74,7 @@ More in the [threat model](docs/threat-model.md).
 - Import findings from Prowler
 - Linux checks for a homelab
 - Run on a schedule with GitHub OIDC
+
+## License
+
+[MIT](LICENSE)
