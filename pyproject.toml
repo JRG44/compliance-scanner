@@ -1,0 +1,15 @@
+[project]
+name = "compliance-scanner"
+version = "1.0.0"
+description = "Read-only AWS checks mapped to NIST 800-53, SOC 2 and NYDFS 500"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

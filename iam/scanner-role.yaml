@@ -1,0 +1,60 @@
+# Creates the read-only role that the scanner uses. Upload this file in the CloudFormation console.
+# Every action starts with Get, List or Describe. None of them can change anything in the account.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Read-only role for compliance-scanner
+
+Resources:
+  ScannerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: compliance-scanner-read-only
+      Description: Lets compliance-scanner read security settings, nothing else
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          # Only identities in this same account can use the role, and only if
+          # their own permissions also let them call sts:AssumeRole.
+          - Effect: Allow
+            Principal:
+              AWS:
+                Fn::Sub: "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-security-settings
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Resource: "*"
+                Action:
+                  - cloudtrail:DescribeTrails
+                  - cloudtrail:GetEventSelectors
+                  - cloudtrail:GetTrailStatus
+                  - cloudwatch:DescribeAlarms
+                  - config:DescribeConfigurationRecorders
+                  - config:DescribeConfigurationRecorderStatus
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeSecurityGroups
+                  - ec2:GetEbsEncryptionByDefault
+                  - iam:GetAccessKeyLastUsed
+                  - iam:GetAccountPasswordPolicy
+                  - iam:GetAccountSummary
+                  - iam:GetLoginProfile
+                  - iam:GetPolicyVersion
+                  - iam:ListAccessKeys
+                  - iam:ListMFADevices
+                  - iam:ListPolicies
+                  - iam:ListUsers
+                  - logs:DescribeMetricFilters
+                  - s3:GetAccountPublicAccessBlock
+                  - s3:GetBucketPolicy
+                  - s3:GetBucketTagging
+                  - s3:ListAllMyBuckets
+                  - sns:ListSubscriptionsByTopic
+
+Outputs:
+  RoleArn:
+    Description: Put this in your AWS config file as role_arn
+    Value:
+      Fn::GetAtt: [ScannerRole, Arn]
