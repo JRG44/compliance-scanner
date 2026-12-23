@@ -16,7 +16,8 @@ def test_scan_then_verify(aws, tmp_path, capsys):
     assert run_scan(tmp_path) == 0
     folder = run_folders(tmp_path)[0]
     assert {p.name for p in folder.iterdir()} == {
-        "evidence", "findings.csv", "findings.json", "risk_register.csv", "risk_register.xlsx",
+        "evidence", "evidence_report.html", "findings.csv", "findings.json", "poam.csv",
+        "risk_register.csv", "risk_register.xlsx",
     }
     assert cli.main(["verify", str(folder)]) == 0
 
@@ -32,6 +33,17 @@ def test_fix_shows_up_as_closed_in_the_next_scan(aws, tmp_path, capsys):
     capsys.readouterr()
     run_scan(tmp_path)
     assert "Closed       New EBS volumes are not encrypted by default  (was 8)" in capsys.readouterr().out
+
+
+def test_redacted_reports_do_not_have_the_account_id(aws, tmp_path):
+    aws.client("iam").create_user(UserName="joey")
+    aws.client("iam").create_login_profile(UserName="joey", Password="Not-a-real-password-1")
+    run_scan(tmp_path, "--redact")
+    for path in run_folders(tmp_path)[0].iterdir():
+        if path.suffix in (".html", ".csv", ".json"):
+            text = path.read_text(encoding="utf-8")
+            assert "123456789012" not in text
+            assert "joey" not in text
 
 
 def test_no_login_gives_a_clear_message(aws, tmp_path, monkeypatch, capsys):

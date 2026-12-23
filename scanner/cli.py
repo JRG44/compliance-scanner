@@ -10,13 +10,16 @@ from scanner.context import ScanContext
 from scanner.decisions import DecisionError, load_decisions
 from scanner.evidence import EvidenceStore, verify_evidence
 from scanner.history import History
+from scanner.redact import Redactor
+from scanner.reports.evidence_report import write_evidence_report
 from scanner.reports.findings import write_findings_csv, write_findings_json
+from scanner.reports.poam import write_poam
 from scanner.reports.risk_register import write_risk_register_csv, write_risk_register_xlsx
 from scanner.runner import run_checks
 from scanner.scoring import CLOSED, build_risks
 
 
-def scan(session, region, out, decisions_path=None):
+def scan(session, region, out, decisions_path=None, redact=False, simulated=False, run_id=None):
     """Run the whole scan and write every report. Returns the run folder, findings and risks."""
     frameworks = load_frameworks()
     catalog = load_catalog(frameworks)
@@ -27,7 +30,7 @@ def scan(session, region, out, decisions_path=None):
 
     # sign in first, so a login problem does not leave an empty folder behind
     ctx = ScanContext(session, region, evidence=None)
-    run_id = ctx.now.strftime("%Y%m%dT%H%M%S%fZ")
+    run_id = run_id or ctx.now.strftime("%Y%m%dT%H%M%S%fZ")
     run_folder = out / run_id
     ctx.evidence = EvidenceStore(run_folder / "evidence")
 
@@ -39,10 +42,29 @@ def scan(session, region, out, decisions_path=None):
     risks = build_risks(findings, catalog, frameworks, decisions, previous, ctx.now.date())
     history.save(run_id, ctx.account_id, region, manifest_hash, risks)
 
+    account = ctx.account_id
+    if redact:
+        redactor = Redactor()
+        findings = redactor.findings(findings)
+        risks = redactor.risks(risks)
+        account = "REDACTED"
+
     write_findings_json(findings, run_folder / "findings.json")
     write_findings_csv(findings, run_folder / "findings.csv")
     write_risk_register_xlsx(risks, run_folder / "risk_register.xlsx")
     write_risk_register_csv(risks, run_folder / "risk_register.csv")
+    write_poam(risks, run_folder / "poam.csv", ctx.now.date())
+    write_evidence_report(
+        run_folder / "evidence_report.html", findings, risks, catalog, frameworks, ctx.evidence.items,
+        scan={
+            "account": account,
+            "region": region,
+            "time": ctx.now.strftime("%Y-%m-%d %H:%M UTC"),
+            "run_id": run_id,
+            "manifest_hash": manifest_hash,
+            "simulated": simulated,
+        },
+    )
     return run_folder, findings, risks
 
 
@@ -75,12 +97,13 @@ def scan_command(args):
         if not region:
             print("No region set. Add --region, for example --region us-east-2")
             return 1
-        result = scan(session, region, args.out, args.decisions)
+        result = scan(session, region, args.out, args.decisions, args.redact)
     except DecisionError as error:
         print(f"Problem in the decisions file: {error}")
         return 1
     except (BotoCoreError, ClientError) as error:
         print(f"Could not sign in to AWS: {error}")
+        print("Sign in again with aws login or aws sso login. The steps are in docs/run-guide.md")
         return 1
     print_summary(*result)
     return 0
@@ -113,6 +136,7 @@ def main(argv=None):
     scan_parser.add_argument("--region", help="AWS region, for example us-east-2")
     scan_parser.add_argument("--out", default="output", help="folder for the reports (default: output)")
     scan_parser.add_argument("--decisions", help="YAML file with an owner and treatment for each risk")
+    scan_parser.add_argument("--redact", action="store_true", help="hide account IDs and names in the reports")
     scan_parser.set_defaults(function=scan_command)
 
     verify_parser = commands.add_parser("verify", help="check that the evidence was not changed")
