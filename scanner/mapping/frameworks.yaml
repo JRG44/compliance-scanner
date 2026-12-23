@@ -1,0 +1,56 @@
+# Every control the scanner knows about.
+# "requires" is a plain English summary, not the official text. Look up the official text before an audit.
+# Controls with automatable: false can not be tested by reading AWS settings. They are listed so the
+# report is honest about what it does not cover. This is a sample, not the full framework.
+
+nist_800_53:
+  name: NIST SP 800-53 Rev. 5
+  controls:
+    AC-2(3): {title: Disable Accounts, requires: "Turn off accounts that are expired, unused or no longer tied to a person."}
+    AC-3: {title: Access Enforcement, requires: "Only let people and systems reach what they are approved for."}
+    AC-6: {title: Least Privilege, requires: "Give each user only the access their job needs."}
+    AC-17: {title: Remote Access, requires: "Set rules for remote access and approve each type before it is allowed."}
+    AU-2: {title: Event Logging, requires: "Decide which events need to be logged and make sure the system can log them."}
+    AU-6: {title: "Audit Record Review, Analysis, and Reporting", requires: "Review the logs for unusual activity and report what is found."}
+    AU-9: {title: Protection of Audit Information, requires: "Protect logs from being read, changed or deleted by the wrong people."}
+    AU-12: {title: Audit Record Generation, requires: "Actually produce the log records that were decided on in AU-2."}
+    CM-8: {title: System Component Inventory, requires: "Keep an accurate list of the components in the system."}
+    IA-2(1): {title: Multi-factor Authentication to Privileged Accounts, requires: "Use MFA for admin level accounts."}
+    IA-2(2): {title: Multi-factor Authentication to Non-privileged Accounts, requires: "Use MFA for regular user accounts too."}
+    IA-5: {title: Authenticator Management, requires: "Manage passwords, keys and tokens over their life, which includes changing them on a schedule."}
+    IA-5(1): {title: Password-based Authentication, requires: "Set and enforce rules for how strong passwords have to be."}
+    SC-7: {title: Boundary Protection, requires: "Control the traffic that crosses the edge of the network."}
+    SC-8: {title: Transmission Confidentiality and Integrity, requires: "Protect data while it is moving across a network."}
+    SC-28: {title: Protection of Information at Rest, requires: "Protect data while it is stored."}
+    SI-4: {title: System Monitoring, requires: "Watch the system for attacks and unauthorized use."}
+    AT-2: {title: Literacy Training and Awareness, automatable: false, requires: "Give every user security training."}
+    IR-8: {title: Incident Response Plan, automatable: false, requires: "Write, approve and maintain an incident response plan."}
+    RA-3: {title: Risk Assessment, automatable: false, requires: "Assess the risks to the system and keep the assessment current."}
+
+soc2:
+  name: SOC 2 (2017 Trust Services Criteria)
+  controls:
+    CC6.1: {title: Logical access security, requires: "Protect information assets with access controls such as authentication and encryption."}
+    CC6.2: {title: Registering and removing users, requires: "Approve users before giving them credentials, and remove credentials that are no longer needed."}
+    CC6.3: {title: Role based access and least privilege, requires: "Give and remove access based on roles, using least privilege and separation of duties."}
+    CC6.6: {title: Threats from outside the boundary, requires: "Protect the system from threats that come from outside of it."}
+    CC6.7: {title: Moving and transmitting information, requires: "Restrict and protect information when it is transmitted, moved or removed."}
+    CC7.1: {title: Detecting configuration changes and vulnerabilities, requires: "Notice configuration changes and new vulnerabilities."}
+    CC7.2: {title: Monitoring for anomalies, requires: "Monitor the system for signs of attacks, disasters and errors, and look into them."}
+    CC1.1: {title: Integrity and ethical values, automatable: false, requires: "Show a commitment to integrity and ethical values, for example with a code of conduct."}
+    CC3.2: {title: Risk identification, automatable: false, requires: "Identify and analyze the risks to meeting the company's objectives."}
+    CC7.4: {title: Incident response, automatable: false, requires: "Respond to security incidents by following a defined program."}
+
+nydfs_500:
+  name: NYDFS 23 NYCRR Part 500 (amended November 2023)
+  controls:
+    "500.6": {title: Audit trail, requires: "Keep audit trails that can detect and help respond to cybersecurity events."}
+    "500.7": {title: Access privileges and management, requires: "Limit access to what the job needs, review it at least once a year, secure remote control protocols and have a password policy."}
+    "500.12": {title: Multi-factor authentication, requires: "Use MFA for anyone who accesses the company's information systems."}
+    "500.13": {title: Asset management and data retention, requires: "Keep a complete, accurate and documented inventory of information systems."}
+    "500.14": {title: Monitoring and training, requires: "Monitor user activity, detect unauthorized access and train staff at least once a year."}
+    "500.15": {title: Encryption of nonpublic information, requires: "Encrypt nonpublic information in transit over external networks and at rest."}
+    "500.3": {title: Cybersecurity policy, automatable: false, requires: "Have written, approved cybersecurity policies."}
+    "500.9": {title: Risk assessment, automatable: false, requires: "Do a risk assessment and review it at least once a year."}
+    "500.11": {title: Third-party service provider security policy, automatable: false, requires: "Have written policies for the security of vendors."}
+    "500.16": {title: Incident response and business continuity, automatable: false, requires: "Have written incident response and business continuity plans."}

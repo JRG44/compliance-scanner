@@ -1,0 +1,235 @@
+# The 15 checks and how they map to each framework.
+#
+# cis          recommendation number in the CIS AWS Foundations Benchmark v5.0.0
+# title        what should be true
+# problem      what the risk is called when the check fails
+# likelihood   default from 1 (rare) to 5 (almost certain)
+# impact       default from 1 (minor) to 5 (severe)
+# why          the reason for the mapping, more detail is in docs/mapping-method.md
+#
+# To add a framework, add its controls to frameworks.yaml and a line to each check here. No code changes.
+
+- id: iam-root-mfa
+  title: Root user has MFA
+  problem: Root user does not have MFA
+  service: IAM
+  cis: ["1.4"]
+  likelihood: 3
+  impact: 5
+  nist_800_53: ["IA-2(1)"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.12"]
+  risk: Someone who gets the root password could take over the whole account.
+  fix: Sign in as root, open Security credentials and add an MFA device.
+  effort: 15 minutes, needs the root login
+  why: Root is the most privileged account there is, and these controls ask for MFA by name.
+
+- id: iam-root-access-keys
+  title: Root user has no access keys
+  problem: Root user has access keys
+  service: IAM
+  cis: ["1.3"]
+  likelihood: 3
+  impact: 5
+  nist_800_53: ["AC-6"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.7"]
+  risk: A leaked root key gives full control of the account and skips the MFA prompt.
+  fix: Move anything using the key to an IAM role, then delete the key.
+  effort: 1 hour, needs the root login
+  why: Root permissions can not be limited, so a root key can never be least privilege.
+
+- id: iam-password-length
+  title: Password policy asks for 14 or more characters
+  problem: Password policy allows short passwords
+  service: IAM
+  cis: ["1.7"]
+  likelihood: 3
+  impact: 3
+  nist_800_53: ["IA-5(1)"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.7"]
+  risk: Short passwords are easier to guess or crack.
+  fix: Set the minimum password length to 14 in the IAM account settings.
+  effort: 10 minutes, IAM admin
+  why: IA-5(1) covers password strength, and the amended 500.7 asks for a written password policy.
+
+- id: iam-user-mfa
+  title: Every console user has MFA
+  problem: Console users without MFA
+  service: IAM
+  cis: ["1.9"]
+  likelihood: 4
+  impact: 4
+  nist_800_53: ["IA-2(1)", "IA-2(2)"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.12"]
+  risk: One phished password is enough to sign in to the console.
+  fix: Have each user add an MFA device, or remove passwords that are not needed.
+  effort: 15 minutes per user
+  why: The check covers admins and regular users, so both MFA enhancements apply.
+
+- id: iam-key-rotation
+  title: Access keys are rotated within 90 days
+  problem: Access keys older than 90 days
+  service: IAM
+  cis: ["1.13"]
+  likelihood: 3
+  impact: 3
+  nist_800_53: ["IA-5"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.7"]
+  risk: The older a key is, the longer a leaked copy keeps working.
+  fix: Create a new key, move the app to it, then turn off and delete the old one.
+  effort: 1 hour per key
+  why: IA-5 covers changing authenticators on a schedule. IA-5(1) is only about passwords, so it does not fit.
+
+- id: iam-unused-credentials
+  title: Credentials unused for 45 days are turned off
+  problem: Unused credentials are still turned on
+  service: IAM
+  cis: ["1.11"]
+  likelihood: 3
+  impact: 3
+  nist_800_53: ["AC-2(3)"]
+  soc2: ["CC6.2"]
+  nydfs_500: ["500.7"]
+  risk: Nobody is watching old credentials, so misuse can go unnoticed.
+  fix: Turn off passwords and keys that have been idle for 45 days.
+  effort: 30 minutes, IAM admin
+  why: All three controls ask for access to be removed once it is not needed.
+
+- id: iam-no-full-admin
+  title: No attached custom policy grants full admin
+  problem: Custom policy grants full admin
+  service: IAM
+  cis: ["1.15"]
+  likelihood: 3
+  impact: 5
+  nist_800_53: ["AC-6"]
+  soc2: ["CC6.3"]
+  nydfs_500: ["500.7"]
+  risk: One compromised user or role with this policy can do anything in the account.
+  fix: Replace the policy with one that lists only the needed actions.
+  effort: 2 to 4 hours per policy
+  why: Allowing every action on every resource is the opposite of least privilege.
+
+- id: s3-block-public-access
+  title: S3 Block Public Access is on for the account
+  problem: S3 Block Public Access is off for the account
+  service: S3
+  cis: ["2.1.4"]
+  likelihood: 3
+  impact: 4
+  nist_800_53: ["AC-3", "SC-7"]
+  soc2: ["CC6.6"]
+  nydfs_500: ["500.7"]
+  risk: One wrong bucket setting could make private files public.
+  fix: Turn on all four account level Block Public Access settings.
+  effort: 15 minutes, after checking that no bucket is meant to be public
+  why: It is an access rule and also a boundary between the account and the internet.
+
+- id: s3-require-tls
+  title: S3 buckets deny requests without TLS
+  problem: S3 buckets accept requests without TLS
+  service: S3
+  cis: ["2.1.1"]
+  likelihood: 2
+  impact: 3
+  nist_800_53: ["SC-8"]
+  soc2: ["CC6.7"]
+  nydfs_500: ["500.15"]
+  risk: Data sent over plain HTTP can be read or changed on the way.
+  fix: Add a bucket policy that denies requests where aws:SecureTransport is false.
+  effort: 15 minutes per bucket
+  why: All three controls cover protecting data while it is being transmitted.
+
+- id: cloudtrail-multi-region
+  title: Multi-region CloudTrail records management events
+  problem: No multi-region CloudTrail for management events
+  service: CloudTrail
+  cis: ["3.1"]
+  likelihood: 3
+  impact: 4
+  nist_800_53: ["AU-2", "AU-12"]
+  soc2: ["CC7.2"]
+  nydfs_500: ["500.6"]
+  risk: Without a trail there is no lasting record of who did what after an incident.
+  fix: Create a multi-region trail that logs read and write management events.
+  effort: 30 minutes, the first copy of management events is free
+  why: CloudTrail is the audit trail for the account, which is what these controls ask for.
+
+- id: cloudtrail-log-validation
+  title: CloudTrail log file validation is on
+  problem: CloudTrail logs are not validated
+  service: CloudTrail
+  cis: ["3.2"]
+  likelihood: 2
+  impact: 3
+  nist_800_53: ["AU-9"]
+  soc2: ["CC7.2"]
+  nydfs_500: ["500.6"]
+  risk: An attacker could edit the logs to hide what they did.
+  fix: Turn on log file validation on each trail.
+  effort: 5 minutes per trail
+  why: Validation shows if a log was changed. An audit trail that can be edited is weak evidence.
+
+- id: config-recorder
+  title: AWS Config is recording
+  problem: AWS Config is not recording
+  service: Config
+  cis: ["3.3"]
+  likelihood: 3
+  impact: 2
+  nist_800_53: ["CM-8"]
+  soc2: ["CC7.1"]
+  nydfs_500: ["500.13"]
+  risk: Without a resource inventory, unknown or changed resources are easy to miss.
+  fix: Turn on the AWS Config recorder for all supported resource types.
+  effort: 30 minutes, AWS Config charges for each recorded item
+  why: Config keeps the resource list and change history. It supports 500.13 but does not track owners.
+
+- id: monitoring-root-alarm
+  title: Root user activity triggers an alarm
+  problem: No alarm for root user activity
+  service: CloudWatch
+  cis: ["4.3"]
+  likelihood: 2
+  impact: 4
+  nist_800_53: ["AU-6", "SI-4"]
+  soc2: ["CC7.2"]
+  nydfs_500: ["500.14"]
+  risk: Someone could use the root login and nobody would find out right away.
+  fix: Send CloudTrail to CloudWatch Logs, then add the CIS root filter, an alarm and an SNS email.
+  effort: 1 hour, needs CloudTrail first
+  why: The alarm is a small piece of log review and user activity monitoring.
+
+- id: ec2-ebs-encryption
+  title: New EBS volumes are encrypted by default
+  problem: New EBS volumes are not encrypted by default
+  service: EC2
+  cis: ["5.1.1"]
+  likelihood: 2
+  impact: 4
+  nist_800_53: ["SC-28"]
+  soc2: ["CC6.1"]
+  nydfs_500: ["500.15"]
+  risk: Data on an unencrypted disk or snapshot can be read if the wrong person gets a copy.
+  fix: Turn on EBS encryption by default in the EC2 settings for the region.
+  effort: 5 minutes per region, only affects new volumes
+  why: All three controls cover protecting stored data.
+
+- id: ec2-open-admin-ports
+  title: SSH and RDP are not open to the internet
+  problem: SSH or RDP is open to the internet
+  service: EC2
+  cis: ["5.3", "5.4"]
+  likelihood: 4
+  impact: 4
+  nist_800_53: ["SC-7", "AC-17"]
+  soc2: ["CC6.6"]
+  nydfs_500: ["500.7"]
+  risk: Bots scan the internet for open SSH and RDP ports all day and try to log in.
+  fix: Limit the rule to known IP addresses, or use Session Manager instead of open ports.
+  effort: 15 minutes per security group
+  why: It is a boundary control, and the amended 500.7 covers protocols that allow remote control of devices.
