@@ -1,0 +1,13 @@
+# Copy this file to risk_decisions.yaml and pass it with --decisions risk_decisions.yaml
+# treatment can be mitigate, accept, transfer or avoid. Anything except mitigate needs a reason.
+# These examples are for a personal lab account.
+
+config-recorder:
+  treatment: accept
+  owner: Account owner
+  reason: AWS Config charges for each recorded item and this is a small lab account.
+
+iam-user-mfa:
+  treatment: mitigate
+  owner: Account owner
+  target_date: 2027-01-31

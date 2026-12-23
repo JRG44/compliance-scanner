@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit evidence report</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2933; margin: 0 auto; max-width: 1080px; padding: 32px 24px; line-height: 1.5; overflow-wrap: anywhere; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  h2 { margin-top: 40px; font-size: 21px; border-bottom: 2px solid #1f3864; padding-bottom: 4px; }
+  h3 { margin: 0; font-size: 16px; }
+  .meta { color: #52606d; margin: 0 0 16px; }
+  .note { background: #f0f4f8; border-left: 4px solid #1f3864; padding: 10px 14px; margin: 16px 0; }
+  .warn { background: #fff8e6; border-left-color: #b7791f; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid #d9e2ec; }
+  table { overflow-wrap: normal; }
+  th { background: #f0f4f8; }
+  td.resource, td.hash { font-family: Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+  .control { border: 1px solid #d9e2ec; border-radius: 6px; padding: 14px 16px; margin: 14px 0; }
+  .control p { margin: 6px 0; }
+  .tag { display: inline-block; border-radius: 4px; padding: 1px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .PASS, .Low, .None { background: #d8f3dc; color: #14532d; }
+  .FAIL, .High { background: #fde2e1; color: #7f1d1d; }
+  .Medium, .ERROR, .MANUAL, .Not { background: #fdf0c4; color: #6b4a00; }
+  .N\/A { background: #e4e7eb; color: #323f4b; }
+  a { color: #1f3864; }
+  @media print { .control { break-inside: avoid; } body { max-width: none; } }
+</style>
+</head>
+<body>
+
+<h1>Audit evidence report</h1>
+<p class="meta">Account REDACTED | Region us-east-2 | Scanned 2026-12-23 06:48 UTC | Run 20261223T064804395475Z</p>
+
+<p class="note warn"><strong>Sample data.</strong> This report came from a fake AWS account made for the demo.</p>
+
+<p class="note">
+  This report shows technical checks only. A pass means the settings that were checked looked right at the time of the scan.
+  It does not mean the control is fully met or that the company is compliant.
+  Controls that need a person to review them are marked as not automatable.
+</p>
+
+<h2>Summary</h2>
+<div class="scroll">
+<table>
+  <tr><th>Framework</th><th>Pass rate</th><th>Pass</th><th>Fail</th><th>Not tested</th><th>N/A</th><th>Not automatable</th></tr>
+  <tr>
+    <td>NIST SP 800-53 Rev. 5</td>
+    <td><strong>35%</strong> of 17 tested</td>
+    <td>6</td>
+    <td>11</td>
+    <td>0</td>
+    <td>0</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td>SOC 2 (2017 Trust Services Criteria)</td>
+    <td><strong>29%</strong> of 7 tested</td>
+    <td>2</td>
+    <td>5</td>
+    <td>0</td>
+    <td>0</td>
+    <td>3</td>
+  </tr>
+  <tr>
+    <td>NYDFS 23 NYCRR Part 500 (amended November 2023)</td>
+    <td><strong>17%</strong> of 6 tested</td>
+    <td>1</td>
+    <td>5</td>
+    <td>0</td>
+    <td>0</td>
+    <td>4</td>
+  </tr>
+</table>
+</div>
+
+
+<h2>Open risks</h2>
+<div class="scroll">
+<table>
+  <tr><th>ID</th><th>Risk</th><th>Score</th><th>Rating</th><th>Treatment</th><th>Target date</th><th>Status</th></tr>
+  <tr>
+    <td>R-04</td><td>Console users without MFA</td><td>16</td>
+    <td><span class="tag High">High</span></td>
+    <td>mitigate</td><td>2027-01-31</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-01</td><td>Root user does not have MFA</td><td>15</td>
+    <td><span class="tag High">High</span></td>
+    <td>mitigate</td><td>2027-01-22</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-07</td><td>Custom policy grants full admin</td><td>15</td>
+    <td><span class="tag High">High</span></td>
+    <td>mitigate</td><td>2027-01-22</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-08</td><td>S3 Block Public Access is off for the account</td><td>12</td>
+    <td><span class="tag Medium">Medium</span></td>
+    <td>mitigate</td><td>2027-03-23</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-10</td><td>No multi-region CloudTrail for management events</td><td>12</td>
+    <td><span class="tag Medium">Medium</span></td>
+    <td>mitigate</td><td>2027-03-23</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-13</td><td>No alarm for root user activity</td><td>8</td>
+    <td><span class="tag Medium">Medium</span></td>
+    <td>mitigate</td><td>2027-03-23</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-11</td><td>CloudTrail logs are not validated</td><td>6</td>
+    <td><span class="tag Low">Low</span></td>
+    <td>mitigate</td><td>2027-06-21</td><td>Open</td>
+  </tr>
+  <tr>
+    <td>R-12</td><td>AWS Config is not recording</td><td>6</td>
+    <td><span class="tag Low">Low</span></td>
+    <td>accept</td><td></td><td>Accepted</td>
+  </tr>
+</table>
+</div>
+<p><strong>Closed since the last scan:</strong> R-03 Password policy allows short passwords, R-09 S3 buckets accept requests without TLS, R-14 New EBS volumes are not encrypted by default, R-15 SSH or RDP is open to the internet</p>
+
+<h2>NIST SP 800-53 Rev. 5</h2>
+<section class="control" id="nist_800_53-AC-2(3)">
+  <h3>AC-2(3) Disable Accounts <span class="tag PASS">PASS</span></h3>
+  <p>Turn off accounts that are expired, unused or no longer tied to a person.</p>
+  <p><strong>Tested by:</strong> Credentials unused for 45 days are turned off (CIS 1.11)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Password has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AC-3">
+  <h3>AC-3 Access Enforcement <span class="tag FAIL">FAIL</span></h3>
+  <p>Only let people and systems reach what they are approved for.</p>
+  <p><strong>Tested by:</strong> S3 Block Public Access is on for the account (CIS 2.1.4)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Account level settings turned off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</td>
+      <td><a href="#E006">E006</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AC-6">
+  <h3>AC-6 Least Privilege <span class="tag FAIL">FAIL</span></h3>
+  <p>Give each user only the access their job needs.</p>
+  <p><strong>Tested by:</strong> Root user has no access keys (CIS 1.3), No attached custom policy grants full admin (CIS 1.15)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user has no access keys</td>
+      <td><a href="#E002">E002</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">policy-2</td>
+      <td>Attached policy allows every action on every resource</td>
+      <td><a href="#E005">E005</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AC-17">
+  <h3>AC-17 Remote Access <span class="tag PASS">PASS</span></h3>
+  <p>Set rules for remote access and approve each type before it is allowed.</p>
+  <p><strong>Tested by:</strong> SSH and RDP are not open to the internet (CIS 5.3, 5.4)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-4</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-5</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AU-2">
+  <h3>AU-2 Event Logging <span class="tag FAIL">FAIL</span></h3>
+  <p>Decide which events need to be logged and make sure the system can log them.</p>
+  <p><strong>Tested by:</strong> Multi-region CloudTrail records management events (CIS 3.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail is recording all management events</td>
+      <td><a href="#E008">E008</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AU-6">
+  <h3>AU-6 Audit Record Review, Analysis, and Reporting <span class="tag FAIL">FAIL</span></h3>
+  <p>Review the logs for unusual activity and report what is found.</p>
+  <p><strong>Tested by:</strong> Root user activity triggers an alarm (CIS 4.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail sends its events to CloudWatch Logs</td>
+      <td><a href="#E012">E012</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AU-9">
+  <h3>AU-9 Protection of Audit Information <span class="tag FAIL">FAIL</span></h3>
+  <p>Protect logs from being read, changed or deleted by the wrong people.</p>
+  <p><strong>Tested by:</strong> CloudTrail log file validation is on (CIS 3.2)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>There is no trail, so there are no log files to validate</td>
+      <td><a href="#E009">E009</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AU-12">
+  <h3>AU-12 Audit Record Generation <span class="tag FAIL">FAIL</span></h3>
+  <p>Actually produce the log records that were decided on in AU-2.</p>
+  <p><strong>Tested by:</strong> Multi-region CloudTrail records management events (CIS 3.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail is recording all management events</td>
+      <td><a href="#E008">E008</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-CM-8">
+  <h3>CM-8 System Component Inventory <span class="tag FAIL">FAIL</span></h3>
+  <p>Keep an accurate list of the components in the system.</p>
+  <p><strong>Tested by:</strong> AWS Config is recording (CIS 3.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>AWS Config is not recording in this region</td>
+      <td><a href="#E010">E010</a> <a href="#E011">E011</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-IA-2(1)">
+  <h3>IA-2(1) Multi-factor Authentication to Privileged Accounts <span class="tag FAIL">FAIL</span></h3>
+  <p>Use MFA for admin level accounts.</p>
+  <p><strong>Tested by:</strong> Root user has MFA (CIS 1.4), Every console user has MFA (CIS 1.9)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user does not have MFA enabled</td>
+      <td><a href="#E001">E001</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">user-1</td>
+      <td>Console user does not have MFA</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-IA-2(2)">
+  <h3>IA-2(2) Multi-factor Authentication to Non-privileged Accounts <span class="tag FAIL">FAIL</span></h3>
+  <p>Use MFA for regular user accounts too.</p>
+  <p><strong>Tested by:</strong> Every console user has MFA (CIS 1.9)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">user-1</td>
+      <td>Console user does not have MFA</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-IA-5">
+  <h3>IA-5 Authenticator Management <span class="tag PASS">PASS</span></h3>
+  <p>Manage passwords, keys and tokens over their life, which includes changing them on a schedule.</p>
+  <p><strong>Tested by:</strong> Access keys are rotated within 90 days (CIS 1.13)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** is 0 days old, the limit is 90</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-IA-5(1)">
+  <h3>IA-5(1) Password-based Authentication <span class="tag PASS">PASS</span></h3>
+  <p>Set and enforce rules for how strong passwords have to be.</p>
+  <p><strong>Tested by:</strong> Password policy asks for 14 or more characters (CIS 1.7)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Minimum password length is 14, CIS asks for 14</td>
+      <td><a href="#E003">E003</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-SC-7">
+  <h3>SC-7 Boundary Protection <span class="tag FAIL">FAIL</span></h3>
+  <p>Control the traffic that crosses the edge of the network.</p>
+  <p><strong>Tested by:</strong> S3 Block Public Access is on for the account (CIS 2.1.4), SSH and RDP are not open to the internet (CIS 5.3, 5.4)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Account level settings turned off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</td>
+      <td><a href="#E006">E006</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-4</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-5</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-SC-8">
+  <h3>SC-8 Transmission Confidentiality and Integrity <span class="tag PASS">PASS</span></h3>
+  <p>Protect data while it is moving across a network.</p>
+  <p><strong>Tested by:</strong> S3 buckets deny requests without TLS (CIS 2.1.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">bucket-3</td>
+      <td>Bucket policy denies requests that do not use TLS</td>
+      <td><a href="#E007">E007</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-SC-28">
+  <h3>SC-28 Protection of Information at Rest <span class="tag PASS">PASS</span></h3>
+  <p>Protect data while it is stored.</p>
+  <p><strong>Tested by:</strong> New EBS volumes are encrypted by default (CIS 5.1.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>New EBS volumes in this region are encrypted by default</td>
+      <td><a href="#E013">E013</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-SI-4">
+  <h3>SI-4 System Monitoring <span class="tag FAIL">FAIL</span></h3>
+  <p>Watch the system for attacks and unauthorized use.</p>
+  <p><strong>Tested by:</strong> Root user activity triggers an alarm (CIS 4.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail sends its events to CloudWatch Logs</td>
+      <td><a href="#E012">E012</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nist_800_53-AT-2">
+  <h3>AT-2 Literacy Training and Awareness <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Give every user security training.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="nist_800_53-IR-8">
+  <h3>IR-8 Incident Response Plan <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Write, approve and maintain an incident response plan.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="nist_800_53-RA-3">
+  <h3>RA-3 Risk Assessment <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Assess the risks to the system and keep the assessment current.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<h2>SOC 2 (2017 Trust Services Criteria)</h2>
+<section class="control" id="soc2-CC6.1">
+  <h3>CC6.1 Logical access security <span class="tag FAIL">FAIL</span></h3>
+  <p>Protect information assets with access controls such as authentication and encryption.</p>
+  <p><strong>Tested by:</strong> Root user has MFA (CIS 1.4), Root user has no access keys (CIS 1.3), Password policy asks for 14 or more characters (CIS 1.7), Every console user has MFA (CIS 1.9), Access keys are rotated within 90 days (CIS 1.13), New EBS volumes are encrypted by default (CIS 5.1.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user does not have MFA enabled</td>
+      <td><a href="#E001">E001</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user has no access keys</td>
+      <td><a href="#E002">E002</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Minimum password length is 14, CIS asks for 14</td>
+      <td><a href="#E003">E003</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">user-1</td>
+      <td>Console user does not have MFA</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** is 0 days old, the limit is 90</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>New EBS volumes in this region are encrypted by default</td>
+      <td><a href="#E013">E013</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC6.2">
+  <h3>CC6.2 Registering and removing users <span class="tag PASS">PASS</span></h3>
+  <p>Approve users before giving them credentials, and remove credentials that are no longer needed.</p>
+  <p><strong>Tested by:</strong> Credentials unused for 45 days are turned off (CIS 1.11)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Password has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC6.3">
+  <h3>CC6.3 Role based access and least privilege <span class="tag FAIL">FAIL</span></h3>
+  <p>Give and remove access based on roles, using least privilege and separation of duties.</p>
+  <p><strong>Tested by:</strong> No attached custom policy grants full admin (CIS 1.15)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">policy-2</td>
+      <td>Attached policy allows every action on every resource</td>
+      <td><a href="#E005">E005</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC6.6">
+  <h3>CC6.6 Threats from outside the boundary <span class="tag FAIL">FAIL</span></h3>
+  <p>Protect the system from threats that come from outside of it.</p>
+  <p><strong>Tested by:</strong> S3 Block Public Access is on for the account (CIS 2.1.4), SSH and RDP are not open to the internet (CIS 5.3, 5.4)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Account level settings turned off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</td>
+      <td><a href="#E006">E006</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-4</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-5</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC6.7">
+  <h3>CC6.7 Moving and transmitting information <span class="tag PASS">PASS</span></h3>
+  <p>Restrict and protect information when it is transmitted, moved or removed.</p>
+  <p><strong>Tested by:</strong> S3 buckets deny requests without TLS (CIS 2.1.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">bucket-3</td>
+      <td>Bucket policy denies requests that do not use TLS</td>
+      <td><a href="#E007">E007</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC7.1">
+  <h3>CC7.1 Detecting configuration changes and vulnerabilities <span class="tag FAIL">FAIL</span></h3>
+  <p>Notice configuration changes and new vulnerabilities.</p>
+  <p><strong>Tested by:</strong> AWS Config is recording (CIS 3.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>AWS Config is not recording in this region</td>
+      <td><a href="#E010">E010</a> <a href="#E011">E011</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC7.2">
+  <h3>CC7.2 Monitoring for anomalies <span class="tag FAIL">FAIL</span></h3>
+  <p>Monitor the system for signs of attacks, disasters and errors, and look into them.</p>
+  <p><strong>Tested by:</strong> Multi-region CloudTrail records management events (CIS 3.1), CloudTrail log file validation is on (CIS 3.2), Root user activity triggers an alarm (CIS 4.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail is recording all management events</td>
+      <td><a href="#E008">E008</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>There is no trail, so there are no log files to validate</td>
+      <td><a href="#E009">E009</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail sends its events to CloudWatch Logs</td>
+      <td><a href="#E012">E012</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="soc2-CC1.1">
+  <h3>CC1.1 Integrity and ethical values <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Show a commitment to integrity and ethical values, for example with a code of conduct.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="soc2-CC3.2">
+  <h3>CC3.2 Risk identification <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Identify and analyze the risks to meeting the company&#39;s objectives.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="soc2-CC7.4">
+  <h3>CC7.4 Incident response <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Respond to security incidents by following a defined program.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<h2>NYDFS 23 NYCRR Part 500 (amended November 2023)</h2>
+<section class="control" id="nydfs_500-500.6">
+  <h3>500.6 Audit trail <span class="tag FAIL">FAIL</span></h3>
+  <p>Keep audit trails that can detect and help respond to cybersecurity events.</p>
+  <p><strong>Tested by:</strong> Multi-region CloudTrail records management events (CIS 3.1), CloudTrail log file validation is on (CIS 3.2)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail is recording all management events</td>
+      <td><a href="#E008">E008</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>There is no trail, so there are no log files to validate</td>
+      <td><a href="#E009">E009</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.7">
+  <h3>500.7 Access privileges and management <span class="tag FAIL">FAIL</span></h3>
+  <p>Limit access to what the job needs, review it at least once a year, secure remote control protocols and have a password policy.</p>
+  <p><strong>Tested by:</strong> Root user has no access keys (CIS 1.3), Password policy asks for 14 or more characters (CIS 1.7), Access keys are rotated within 90 days (CIS 1.13), Credentials unused for 45 days are turned off (CIS 1.11), No attached custom policy grants full admin (CIS 1.15), S3 Block Public Access is on for the account (CIS 2.1.4), SSH and RDP are not open to the internet (CIS 5.3, 5.4)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user has no access keys</td>
+      <td><a href="#E002">E002</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Minimum password length is 14, CIS asks for 14</td>
+      <td><a href="#E003">E003</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** is 0 days old, the limit is 90</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Password has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">user-1</td>
+      <td>Access key ending in **** has been idle for 0 days, the limit is 45</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">policy-2</td>
+      <td>Attached policy allows every action on every resource</td>
+      <td><a href="#E005">E005</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>Account level settings turned off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets</td>
+      <td><a href="#E006">E006</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-4</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">security-group-5</td>
+      <td>SSH and RDP are not open to the whole internet</td>
+      <td><a href="#E014">E014</a> <a href="#E015">E015</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.12">
+  <h3>500.12 Multi-factor authentication <span class="tag FAIL">FAIL</span></h3>
+  <p>Use MFA for anyone who accesses the company&#39;s information systems.</p>
+  <p><strong>Tested by:</strong> Root user has MFA (CIS 1.4), Every console user has MFA (CIS 1.9)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">arn:aws:iam::REDACTED:root</td>
+      <td>Root user does not have MFA enabled</td>
+      <td><a href="#E001">E001</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">user-1</td>
+      <td>Console user does not have MFA</td>
+      <td><a href="#E004">E004</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.13">
+  <h3>500.13 Asset management and data retention <span class="tag FAIL">FAIL</span></h3>
+  <p>Keep a complete, accurate and documented inventory of information systems.</p>
+  <p><strong>Tested by:</strong> AWS Config is recording (CIS 3.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>AWS Config is not recording in this region</td>
+      <td><a href="#E010">E010</a> <a href="#E011">E011</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.14">
+  <h3>500.14 Monitoring and training <span class="tag FAIL">FAIL</span></h3>
+  <p>Monitor user activity, detect unauthorized access and train staff at least once a year.</p>
+  <p><strong>Tested by:</strong> Root user activity triggers an alarm (CIS 4.3)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag FAIL">FAIL</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>No multi-region trail sends its events to CloudWatch Logs</td>
+      <td><a href="#E012">E012</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.15">
+  <h3>500.15 Encryption of nonpublic information <span class="tag PASS">PASS</span></h3>
+  <p>Encrypt nonpublic information in transit over external networks and at rest.</p>
+  <p><strong>Tested by:</strong> S3 buckets deny requests without TLS (CIS 2.1.1), New EBS volumes are encrypted by default (CIS 5.1.1)</p>
+  <div class="scroll">
+  <table>
+    <tr><th>Result</th><th>Resource</th><th>Detail</th><th>Evidence</th></tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">bucket-3</td>
+      <td>Bucket policy denies requests that do not use TLS</td>
+      <td><a href="#E007">E007</a> </td>
+    </tr>
+    <tr>
+      <td><span class="tag PASS">PASS</span></td>
+      <td class="resource">account REDACTED</td>
+      <td>New EBS volumes in this region are encrypted by default</td>
+      <td><a href="#E013">E013</a> </td>
+    </tr>
+  </table>
+  </div>
+</section>
+<section class="control" id="nydfs_500-500.3">
+  <h3>500.3 Cybersecurity policy <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Have written, approved cybersecurity policies.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="nydfs_500-500.9">
+  <h3>500.9 Risk assessment <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Do a risk assessment and review it at least once a year.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="nydfs_500-500.11">
+  <h3>500.11 Third-party service provider security policy <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Have written policies for the security of vendors.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+<section class="control" id="nydfs_500-500.16">
+  <h3>500.16 Incident response and business continuity <span class="tag Not automatable">Not automatable</span></h3>
+  <p>Have written incident response and business continuity plans.</p>
+  <p>Needs documents or interviews, so this tool does not test it.</p>
+</section>
+
+<h2>Evidence index</h2>
+<p>Each file holds what AWS answered, saved in the evidence folder of this run. Full access key IDs and subscriber emails are left out on purpose. To check that nothing was changed, run <code>python -m scanner verify</code> on the run folder.</p>
+<div class="scroll">
+<table>
+  <tr><th>ID</th><th>API call</th><th>Collected at (UTC)</th><th>File</th><th>SHA-256</th></tr>
+  <tr id="E001">
+    <td>E001</td><td>iam:GetAccountSummary</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E001_iam_GetAccountSummary.json</td><td class="hash">50c080d1f121494ebedbf34bf2a5feb72d4b0ca53d5d3bbefdb1d14b7490052a</td>
+  </tr>
+  <tr id="E002">
+    <td>E002</td><td>iam:GetAccountSummary</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E002_iam_GetAccountSummary.json</td><td class="hash">a3dfc04737ae82fae6fa1a8718cb9ee3bdfe8db02848b5787579995171ce347e</td>
+  </tr>
+  <tr id="E003">
+    <td>E003</td><td>iam:GetAccountPasswordPolicy</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E003_iam_GetAccountPasswordPolicy.json</td><td class="hash">c5fca665f84bac24e8ea4346cdf83604f193db5e1454cfee373ab7fb64ef9af5</td>
+  </tr>
+  <tr id="E004">
+    <td>E004</td><td>iam:ListUsers</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E004_iam_ListUsers.json</td><td class="hash">27299c90ff320bd265bb40936e5f7eca2a79cb4914eab5f00ba1f9177a363858</td>
+  </tr>
+  <tr id="E005">
+    <td>E005</td><td>iam:GetPolicyVersion</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E005_iam_GetPolicyVersion.json</td><td class="hash">f8c8afc1c3fb8680e8ec427e77d63e8b68aa08eb4313fc3b2e8a5a9366fef8ca</td>
+  </tr>
+  <tr id="E006">
+    <td>E006</td><td>s3:GetAccountPublicAccessBlock</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E006_s3_GetAccountPublicAccessBlock.json</td><td class="hash">17471e97d1352a07fd5be608e69db6ee4f9c5161c0e5e86b516724c531427199</td>
+  </tr>
+  <tr id="E007">
+    <td>E007</td><td>s3:GetBucketPolicy</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E007_s3_GetBucketPolicy.json</td><td class="hash">1d5ed4bfd24bef266834753dd848a6ea50a22d9cfe605c0bb26d2e902d7740a4</td>
+  </tr>
+  <tr id="E008">
+    <td>E008</td><td>cloudtrail:DescribeTrails</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E008_cloudtrail_DescribeTrails.json</td><td class="hash">b738245b9cf44689fcef76653dbc8238efa86d62926d49cd2d63633a9e3915e9</td>
+  </tr>
+  <tr id="E009">
+    <td>E009</td><td>cloudtrail:DescribeTrails</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E009_cloudtrail_DescribeTrails.json</td><td class="hash">0182a278133d23ad7b453b42b3def4e9e6e8c16a5864b36f3c2835c856ae2a23</td>
+  </tr>
+  <tr id="E010">
+    <td>E010</td><td>config:DescribeConfigurationRecorders</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E010_config_DescribeConfigurationRecorders.json</td><td class="hash">2946b6091af104109200247a353857bd35a0f2941d9a5825e34db54d18332315</td>
+  </tr>
+  <tr id="E011">
+    <td>E011</td><td>config:DescribeConfigurationRecorderStatus</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E011_config_DescribeConfigurationRecorderStatus.json</td><td class="hash">5df522f861c614f2d4517c4d947f4e86d86aac3efc638fa2df32a2b451ba6314</td>
+  </tr>
+  <tr id="E012">
+    <td>E012</td><td>cloudtrail:DescribeTrails</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E012_cloudtrail_DescribeTrails.json</td><td class="hash">11a0d366eeb468a17994f0a735d7e1890177841fa23fd19524e7f28148b5f916</td>
+  </tr>
+  <tr id="E013">
+    <td>E013</td><td>ec2:GetEbsEncryptionByDefault</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E013_ec2_GetEbsEncryptionByDefault.json</td><td class="hash">ba462f28d3d417cc10cdb24c22bda8bfbe45e108868afae15a28e7de636db929</td>
+  </tr>
+  <tr id="E014">
+    <td>E014</td><td>ec2:DescribeSecurityGroups</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E014_ec2_DescribeSecurityGroups.json</td><td class="hash">ab1c902a1fe89e9eaa4e0fc3dea69a907bb6a6b40b7c782ad37ff96f66fe59ac</td>
+  </tr>
+  <tr id="E015">
+    <td>E015</td><td>ec2:DescribeNetworkInterfaces</td><td>2026-12-23T06:48:04+00:00</td>
+    <td class="resource">E015_ec2_DescribeNetworkInterfaces.json</td><td class="hash">fcc8e263cd722493a32749b88f0cc3f2a625ed83f660dc75b5b45fed43db030b</td>
+  </tr>
+</table>
+</div>
+<p>Manifest SHA-256: <span class="hash">b03e7fad8ea0b207945b1cdaf67f51b441d8a4c65db6909a9eb55d28147587e8</span></p>
+
+</body>
+</html>

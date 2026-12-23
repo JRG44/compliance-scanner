@@ -1,0 +1,23 @@
+# scan results can hold account details, so they never get committed
+output/
+evidence/
+risk_decisions.yaml
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# secrets, just in case
+.env
+*.pem
