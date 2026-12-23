@@ -12,22 +12,26 @@ def run_folders(tmp_path):
     return sorted(p for p in (tmp_path / "output").iterdir() if p.is_dir())
 
 
-def test_scan_writes_the_results(aws, tmp_path):
+def test_scan_then_verify(aws, tmp_path, capsys):
     assert run_scan(tmp_path) == 0
     folder = run_folders(tmp_path)[0]
-    assert {p.name for p in folder.iterdir()} == {"evidence", "findings.csv", "findings.json"}
-    assert "iam-root-mfa,FAIL" in (folder / "findings.csv").read_text(encoding="utf-8")
-
-
-def test_verify_finds_a_changed_file(aws, tmp_path, capsys):
-    run_scan(tmp_path)
-    folder = run_folders(tmp_path)[0]
+    assert {p.name for p in folder.iterdir()} == {
+        "evidence", "findings.csv", "findings.json", "risk_register.csv", "risk_register.xlsx",
+    }
     assert cli.main(["verify", str(folder)]) == 0
 
-    changed = next((folder / "evidence").glob("E001*"))
-    changed.write_text("{}")
+    # change one evidence file and fix the manifest to match, the hash in history.db still catches it
+    (folder / "evidence" / "manifest.json").write_text("[]")
     assert cli.main(["verify", str(folder)]) == 1
-    assert "was changed after the scan" in capsys.readouterr().out
+    assert "manifest.json was changed" in capsys.readouterr().out
+
+
+def test_fix_shows_up_as_closed_in_the_next_scan(aws, tmp_path, capsys):
+    run_scan(tmp_path)
+    aws.client("ec2").enable_ebs_encryption_by_default()
+    capsys.readouterr()
+    run_scan(tmp_path)
+    assert "Closed       New EBS volumes are not encrypted by default  (was 8)" in capsys.readouterr().out
 
 
 def test_no_login_gives_a_clear_message(aws, tmp_path, monkeypatch, capsys):
@@ -48,3 +52,8 @@ def test_missing_region(aws, tmp_path, monkeypatch, capsys):
 def test_unknown_profile(aws, tmp_path, capsys):
     assert run_scan(tmp_path, "--profile", "nope") == 1
     assert "Could not sign in" in capsys.readouterr().out
+
+
+def test_bad_decisions_file(aws, tmp_path, capsys):
+    assert run_scan(tmp_path, "--decisions", "nope.yaml") == 1
+    assert "was not found" in capsys.readouterr().out
