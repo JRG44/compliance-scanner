@@ -1,0 +1,18 @@
+check_id,status,resource,detail,account,region,timestamp,evidence_ids
+iam-root-mfa,FAIL,arn:aws:iam::REDACTED:root,Root user does not have MFA enabled,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E001
+iam-root-access-keys,PASS,arn:aws:iam::REDACTED:root,Root user has no access keys,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E002
+iam-password-length,PASS,account REDACTED,"Minimum password length is 14, CIS asks for 14",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E003
+iam-user-mfa,FAIL,user-1,Console user does not have MFA,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E004
+iam-key-rotation,PASS,user-1,"Access key ending in **** is 0 days old, the limit is 90",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E004
+iam-unused-credentials,PASS,user-1,"Password has been idle for 0 days, the limit is 45",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E004
+iam-unused-credentials,PASS,user-1,"Access key ending in **** has been idle for 0 days, the limit is 45",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E004
+iam-no-full-admin,FAIL,policy-2,Attached policy allows every action on every resource,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E005
+s3-block-public-access,FAIL,account REDACTED,"Account level settings turned off: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E006
+s3-require-tls,PASS,bucket-3,Bucket policy denies requests that do not use TLS,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E007
+cloudtrail-multi-region,FAIL,account REDACTED,No multi-region trail is recording all management events,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E008
+cloudtrail-log-validation,FAIL,account REDACTED,"There is no trail, so there are no log files to validate",REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E009
+config-recorder,FAIL,account REDACTED,AWS Config is not recording in this region,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E010 E011
+monitoring-root-alarm,FAIL,account REDACTED,No multi-region trail sends its events to CloudWatch Logs,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E012
+ec2-ebs-encryption,PASS,account REDACTED,New EBS volumes in this region are encrypted by default,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E013
+ec2-open-admin-ports,PASS,security-group-4,SSH and RDP are not open to the whole internet,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E014 E015
+ec2-open-admin-ports,PASS,security-group-5,SSH and RDP are not open to the whole internet,REDACTED,us-east-2,2026-12-23T06:48:04+00:00,E014 E015
